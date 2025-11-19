@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lab Elektronika & Instrumentasi — Portal</title>
+  <meta name="description" content="Website sederhana untuk menyimpan data mahasiswa, dosen, publikasi, dan struktur lab." />
+  <style>
+    /* Light blue theme, clean modern layout */
+    :root{
+      --bg: #f3fbff;
+      --card: #ffffff;
+      --accent: #4da6ff;
+      --accent-2: #69b7ff;
+      --muted: #6b7280;
+      --glass: rgba(255,255,255,0.6);
+      --radius: 12px;
+      --maxw: 1100px;
+      --mono: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:var(--mono);background:linear-gradient(180deg,var(--bg),#eaf7ff);color:#0b1750}
+    .wrap{max-width:var(--maxw);margin:28px auto;padding:20px}
+    header{display:flex;align-items:center;gap:18px}
+    .logo{width:64px;height:64px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:20px;box-shadow:0 6px 20px rgba(77,166,255,0.22)}
+    nav{margin-left:auto}
+    nav a{margin-left:12px;padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--accent);font-weight:600}
+    nav a.active{background:var(--card);box-shadow:0 4px 12px rgba(15,60,120,0.08);color:#023e8a}
+    .hero{margin-top:18px;display:flex;gap:20px;align-items:center}
+    .hero .intro{flex:1}
+    .hero h1{margin:0;font-size:24px}
+    .hero p{color:var(--muted);margin:6px 0 0}
+    .card{background:var(--card);border-radius:var(--radius);padding:18px;box-shadow:0 8px 30px rgba(9,30,63,0.06)}
+
+    /* grid of sections */
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:18px}
+    .table{width:100%;border-collapse:collapse}
+    .table th,.table td{padding:10px 12px;text-align:left;border-bottom:1px solid #eef6ff}
+    .controls{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+    input.search{padding:8px 10px;border-radius:10px;border:1px solid #d9f0ff;background:transparent}
+    button.btn{background:var(--accent);border:none;color:white;padding:8px 12px;border-radius:10px;cursor:pointer}
+    button.ghost{background:transparent;border:1px solid #e2f2ff;color:var(--accent)}
+
+    /* cards list */
+    .list-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+    .person{padding:12px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.9), rgba(250,255,255,0.9));box-shadow:0 6px 18px rgba(15,60,120,0.04)}
+    .person h4{margin:0}
+    .tag{display:inline-block;padding:6px 8px;border-radius:999px;font-size:12px;background:#e6f6ff;color:#055a9d;margin-top:8px}
+
+    footer{margin-top:22px;color:var(--muted);font-size:13px;text-align:center}
+
+    /* Responsive modal */
+    .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(3,10,23,0.35);padding:20px}
+    .modal.open{display:flex}
+    .modal .pane{width:100%;max-width:760px;background:var(--card);padding:18px;border-radius:12px}
+
+    /* small helpers */
+    .right{margin-left:auto}
+    .muted{color:var(--muted)}
+    @media (max-width:640px){nav{display:none}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">LI</div>
+      <div>
+        <div style="font-weight:700">Lab Elektronika & Instrumentasi</div>
+        <div style="font-size:12px;color:var(--muted)">Portal data sederhana — tema biru muda</div>
+      </div>
+      <nav>
+        <a href="#" class="navlink active" data-view="home">Beranda</a>
+        <a href="#" class="navlink" data-view="mahasiswa">Mahasiswa</a>
+        <a href="#" class="navlink" data-view="dosen">Dosen</a>
+        <a href="#" class="navlink" data-view="publikasi">Publikasi</a>
+        <a href="#" class="navlink" data-view="struktur">Struktur Lab</a>
+      </nav>
+    </header>
+
+    <!-- Main content area (single-file SPA) -->
+    <main style="margin-top:18px">
+
+      <section id="home" class="view card">
+        <div class="hero">
+          <div class="intro">
+            <h1>Selamat datang di portal Lab Elektronika & Instrumentasi</h1>
+            <p>Di sini Anda dapat melihat data mahasiswa, dosen, publikasi jurnal, dan susunan struktur laboratorium. Gunakan menu untuk berpindah halaman.</p>
+          </div>
+          <div style="width:260px">
+            <div class="card" style="padding:12px;text-align:center">
+              <div style="font-weight:700">Statistik singkat</div>
+              <div style="display:flex;gap:8px;justify-content:space-between;margin-top:12px">
+                <div>
+                  <div style="font-size:18px;font-weight:700" id="stat-mahasiswa">0</div>
+                  <div class="muted">Mahasiswa</div>
+                </div>
+                <div>
+                  <div style="font-size:18px;font-weight:700" id="stat-dosen">0</div>
+                  <div class="muted">Dosen</div>
+                </div>
+                <div>
+                  <div style="font-size:18px;font-weight:700" id="stat-publikasi">0</div>
+                  <div class="muted">Publikasi</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="card">
+            <h3 style="margin-top:0">Pengumuman singkat</h3>
+            <p class="muted">Tambahkan pengumuman lab di sini. Contoh: Jadwal praktikum, peminjaman alat, atau deadline pengumpulan publikasi.</p>
+            <div style="margin-top:12px;display:flex;gap:6px">
+              <button class="btn" id="btn-add-sample">Isi data contoh</button>
+              <button class="ghost" id="btn-export-all">Export CSV (semua)</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="margin-top:0">Quick links</h3>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+              <a href="#" class="muted" data-view-link="mahasiswa">Lihat Daftar Mahasiswa →</a>
+              <a href="#" class="muted" data-view-link="dosen">Daftar Dosen →</a>
+              <a href="#" class="muted" data-view-link="publikasi">Publikasi Jurnal →</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="mahasiswa" class="view card" style="display:none">
+        <div style="display:flex;align-items:center;gap:12px">
+          <h2>Data Mahasiswa</h2>
+          <div class="muted">(Tabel interaktif — bisa cari dan filter)</div>
+        </div>
+        <div class="controls">
+          <input class="search" id="search-mahasiswa" placeholder="Cari nama, NIM, atau bidang..." />
+          <select id="filter-angkatan">
+            <option value="">Semua angkatan</option>
+          </select>
+          <button class="btn" id="btn-add-mahasiswa">Tambah Mahasiswa</button>
+          <button class="ghost" id="btn-export-mahasiswa">Export CSV</button>
+        </div>
+        <div class="card">
+          <table class="table" id="table-mahasiswa">
+            <thead>
+              <tr><th>NIM</th><th>Nama</th><th>Angkatan</th><th>Bidang</th><th>Aksi</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="dosen" class="view card" style="display:none">
+        <h2>Data Dosen</h2>
+        <div class="controls">
+          <input class="search" id="search-dosen" placeholder="Cari nama, NIP, atau bidang..." />
+          <button class="btn" id="btn-add-dosen">Tambah Dosen</button>
+          <button class="ghost" id="btn-export-dosen">Export CSV</button>
+        </div>
+        <div class="list-cards" id="list-dosen"></div>
+      </section>
+
+      <section id="publikasi" class="view card" style="display:none">
+        <h2>Publikasi & Jurnal</h2>
+        <div class="controls">
+          <input class="search" id="search-publikasi" placeholder="Cari judul, penulis, atau tahun..." />
+          <button class="btn" id="btn-add-publikasi">Tambah Publikasi</button>
+          <button class="ghost" id="btn-export-publikasi">Export CSV</button>
+        </div>
+        <div id="list-publikasi"></div>
+      </section>
+
+      <section id="struktur" class="view card" style="display:none">
+        <h2>Struktur Laboratorium</h2>
+        <p class="muted">Tampilkan diagram struktur organisasi, peran, dan kontak.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:12px">
+          <div class="card" style="flex:1;min-width:260px">
+            <h3>Ketua Lab</h3>
+            <div style="font-weight:700" id="ketua-name">-</div>
+            <div class="muted" id="ketua-contact">-</div>
+          </div>
+          <div class="card" style="flex:2;min-width:260px">
+            <h3>Anggota & Penanggung Jawab</h3>
+            <div id="struktur-list" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:8px"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="muted">Template: single-file HTML & JavaScript — Siap dipublikasikan di GitHub Pages.</footer>
+  </div>
+
+  <!-- modal for details / forms -->
+  <div class="modal" id="modal">
+    <div class="pane" id="modal-content">
+      <!-- dynamic content -->
+    </div>
+  </div>
+
+  <script>
+    /* --- Sample in-memory database ---
+       You can replace this with calls to a real backend or GitHub-hosted JSON file.
+    */
+    const db = {
+      mahasiswa: [
+        {nim:'2001001', nama:'Aulia Sari', angkatan:2020, bidang:'Instrumentasi', email:'aulia@example.com'},
+        {nim:'2001023', nama:'Budi Santoso', angkatan:2021, bidang:'Elektronika', email:'budi@example.com'},
+        {nim:'2001034', nama:'Citra Dewi', angkatan:2022, bidang:'Telemetri', email:'citra@example.com'}
+      ],
+      dosen: [
+        {nip:'19751234', nama:'Dr. Rahmat H.', bidang:'Instrumentasi', jabatan:'Ketua Lab', email:'rahmat@univ.ac.id'},
+        {nip:'19800199', nama:'Prof. Siti R.', bidang:'Elektronika', jabatan:'Dosen Senior', email:'siti@univ.ac.id'}
+      ],
+      publikasi: [
+        {id:1, judul:'Pengukuran Aliran Menggunakan Flowmeter Vortex', penulis:'Rahmat H., A. Sari', tahun:2024, jurnal:'Jurnal Instrumentasi Indonesia', link:'#'},
+        {id:2, judul:'Desain Sensor Gas MQ-8 untuk Aplikasi Keselamatan', penulis:'Siti R., B. Santoso', tahun:2023, jurnal:'Jurnal Elektronika Terapan', link:'#'}
+      ],
+      struktur:{ketua: 'Dr. Rahmat H.', kontak:'rahmat@univ.ac.id', anggota:['Prof. Siti R.','Asisten Lab: Budi Santoso','Staf Teknis: Citra Dewi']}
+    }
+
+    /* --- Utilities --- */
+    function $(selector, root=document){return root.querySelector(selector)}
+    function $all(selector, root=document){return Array.from(root.querySelectorAll(selector))}
+
+    /* --- Navigation --- */
+    const views = $all('.view');
+    function showView(id){
+      views.forEach(v=>v.id===id? v.style.display='': v.style.display='none')
+      $all('.navlink').forEach(a=>a.classList.toggle('active', a.dataset.view===id))
+    }
+    $all('.navlink').forEach(a=>a.addEventListener('click', e=>{e.preventDefault();showView(a.dataset.view)}))
+    $all('[data-view-link]').forEach(a=>a.addEventListener('click', e=>{e.preventDefault();showView(a.dataset.viewLink)}))
+
+    /* --- Render statistics --- */
+    function renderStats(){
+      $('#stat-mahasiswa').textContent = db.mahasiswa.length
+      $('#stat-dosen').textContent = db.dosen.length
+      $('#stat-publikasi').textContent = db.publikasi.length
+    }
+
+    /* --- Mahasiswa table --- */
+    function renderMahasiswa(filter=''){
+      const tbody = $('#table-mahasiswa tbody')
+      tbody.innerHTML=''
+      const q = filter.trim().toLowerCase()
+      db.mahasiswa.forEach(s=>{
+        const text = [s.nim,s.nama,s.angkatan,s.bidang,s.email].join(' ').toLowerCase()
+        if(q && !text.includes(q)) return
+        const tr = document.createElement('tr')
+        tr.innerHTML = `<td>${s.nim}</td><td>${s.nama}</td><td>${s.angkatan}</td><td>${s.bidang}</td><td><button class='ghost' data-nim='${s.nim}'>Detail</button></td>`
+        tbody.appendChild(tr)
+      })
+    }
+
+    $('#search-mahasiswa').addEventListener('input', e=> renderMahasiswa(e.target.value))
+    $('#btn-export-mahasiswa').addEventListener('click', ()=> exportCSV(db.mahasiswa, 'mahasiswa.csv'))
+
+    /* --- Dosen list --- */
+    function renderDosen(filter=''){
+      const container = $('#list-dosen'); container.innerHTML=''
+      const q=filter.trim().toLowerCase()
+      db.dosen.forEach(d=>{
+        const text = [d.nip,d.nama,d.bidang,d.jabatan].join(' ').toLowerCase()
+        if(q && !text.includes(q)) return
+        const card = document.createElement('div'); card.className='person card'
+        card.innerHTML = `<h4>${d.nama}</h4><div class='muted'>${d.jabatan} — ${d.bidang}</div><div class='tag'>${d.nip}</div><div style='margin-top:8px'><button class='ghost' data-nip='${d.nip}'>Detail</button></div>`
+        container.appendChild(card)
+      })
+    }
+    $('#search-dosen').addEventListener('input', e=> renderDosen(e.target.value))
+    $('#btn-export-dosen').addEventListener('click', ()=> exportCSV(db.dosen, 'dosen.csv'))
+
+    /* --- Publikasi --- */
+    function renderPublikasi(filter=''){
+      const root = $('#list-publikasi'); root.innerHTML=''
+      const q=filter.trim().toLowerCase()
+      db.publikasi.forEach(p=>{ const text=[p.judul,p.penulis,p.tahun,p.jurnal].join(' ').toLowerCase(); if(q && !text.includes(q)) return
+        const card = document.createElement('div'); card.className='card'; card.style.marginBottom='10px'
+        card.innerHTML = `<h3 style='margin:0'>${p.judul}</h3><div class='muted'>${p.penulis} • ${p.jurnal} • ${p.tahun}</div><div style='margin-top:8px'><a href='${p.link}' target='_blank'>Lihat detail</a></div>`
+        root.appendChild(card)
+      })
+    }
+    $('#search-publikasi').addEventListener('input', e=> renderPublikasi(e.target.value))
+    $('#btn-export-publikasi').addEventListener('click', ()=> exportCSV(db.publikasi, 'publikasi.csv'))
+
+    /* --- Struktur --- */
+    function renderStruktur(){
+      $('#ketua-name').textContent = db.struktur.ketua
+      $('#ketua-contact').textContent = db.struktur.kontak
+      const list = $('#struktur-list'); list.innerHTML=''
+      db.struktur.anggota.forEach(a=>{ const el = document.createElement('div'); el.className='person'; el.textContent=a; list.appendChild(el) })
+    }
+
+    /* --- Modal helpers --- */
+    function openModal(html){ $('#modal-content').innerHTML=html; $('#modal').classList.add('open') }
+    function closeModal(){ $('#modal').classList.remove('open'); $('#modal-content').innerHTML='' }
+    $('#modal').addEventListener('click', e=>{ if(e.target.id==='modal') closeModal() })
+
+    /* --- Small forms for adding sample data --- */
+    $('#btn-add-sample').addEventListener('click', ()=>{
+      // adds sample entries (idempotent by NIM/NIP check)
+      const moreStudents = [
+        {nim:'2001055', nama:'Dian Pratama', angkatan:2023, bidang:'Instrumentasi', email:'dian@example.com'}
+      ]
+      moreStudents.forEach(s=>{ if(!db.mahasiswa.find(x=>x.nim===s.nim)) db.mahasiswa.push(s) })
+      if(!db.dosen.find(d=>d.nip==='19990001')) db.dosen.push({nip:'19990001', nama:'Dr. Yeni', bidang:'Mikrokontroler', jabatan:'Dosen', email:'yeni@univ.ac.id'})
+      if(!db.publikasi.find(p=>p.id===99)) db.publikasi.push({id:99, judul:'Studi Kasus: Implementasi Sensor Strain Gage', penulis:'D. Pratama', tahun:2025, jurnal:'Jurnal Praktikum', link:'#'})
+      renderAll()
+      alert('Data contoh ditambahkan.')
+    })
+
+    /* --- Detail buttons using event delegation --- */
+    document.addEventListener('click', e=>{
+      if(e.target.matches('button[data-nim]')){
+        const nim = e.target.dataset.nim; const s = db.mahasiswa.find(x=>x.nim===nim)
+        openModal(`<h3>Detail Mahasiswa</h3><p><strong>${s.nama}</strong><br/>NIM: ${s.nim}<br/>Angkatan: ${s.angkatan}<br/>Bidang: ${s.bidang}<br/>Email: ${s.email}</p><div style='text-align:right'><button class='btn' onclick='closeModal()'>Tutup</button></div>`)
+      }
+      if(e.target.matches('button[data-nip]')){
+        const nip = e.target.dataset.nip; const d = db.dosen.find(x=>x.nip===nip)
+        openModal(`<h3>Detail Dosen</h3><p><strong>${d.nama}</strong><br/>NIP: ${d.nip}<br/>Jabatan: ${d.jabatan}<br/>Bidang: ${d.bidang}<br/>Email: ${d.email}</p><div style='text-align:right'><button class='btn' onclick='closeModal()'>Tutup</button></div>`)
+      }
+    })
+
+    /* --- Export CSV helper --- */
+    function exportCSV(arr, filename='export.csv'){
+      if(!arr.length){ alert('Tidak ada data untuk diekspor.'); return }
+      const keys = Object.keys(arr[0])
+      const csv = [keys.join(',')].concat(arr.map(r=>keys.map(k=>`"${(r[k]??'').toString().replace(/"/g,'""')}"`).join(','))).join('\n')
+      const blob = new Blob([csv], {type:'text/csv'})
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a'); a.href=url; a.download=filename; a.click(); URL.revokeObjectURL(url)
+    }
+
+    /* --- Generic export all --- */
+    $('#btn-export-all').addEventListener('click', ()=>{
+      const dump = {mahasiswa:db.mahasiswa, dosen:db.dosen, publikasi:db.publikasi, struktur:db.struktur}
+      const blob = new Blob([JSON.stringify(dump, null, 2)], {type:'application/json'})
+      const url = URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='lab-data.json'; a.click(); URL.revokeObjectURL(url)
+    })
+
+    /* --- Initial render --- */
+    function renderAll(){ renderStats(); renderMahasiswa(''); renderDosen(''); renderPublikasi(''); renderStruktur(); populateFilters() }
+
+    function populateFilters(){
+      const set = new Set(db.mahasiswa.map(s=>s.angkatan))
+      const sel = $('#filter-angkatan'); sel.innerHTML='<option value="">Semua angkatan</option>'
+      Array.from(set).sort().forEach(a=>{ const o = document.createElement('option'); o.value=a; o.textContent=a; sel.appendChild(o) })
+    }
+
+    $('#filter-angkatan').addEventListener('change', e=>{
+      const val = e.target.value; if(!val) renderMahasiswa(''); else renderMahasiswa(val)
+    })
+
+    // initial
+    renderAll()
+
+    /* --- Instructions for connecting to a real backend ---
+       - You can host a JSON file in this GitHub repo (e.g. data/db.json) and fetch it with `fetch('/data/db.json')`.
+       - Or connect to a lightweight backend (Firebase, Supabase, or a simple Node/Express API).
+    */
+
+    /* Accessibility: allow Escape to close modal */
+    document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal() })
+
+  </script>
+</body>
+</html>
